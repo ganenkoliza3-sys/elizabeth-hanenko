@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Єлизавета Ганенко — Event Experience Producer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --butter:#ebe9dd;--butter-light:#f5f3ea;
+  --brown:#3d2415;--brown-mid:#6b4c35;--brown-light:#a08c78;
+  --cream:#f8f5ee;--cream2:#f0ece0;
+  --text-muted:#9a8a78;--border:rgba(82,71,56,0.13);
+  --dark:#1a1208;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--brown);overflow-x:hidden;cursor:none;}
+
+.cursor{width:8px;height:8px;background:var(--brown);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s;}
+.cursor-ring{width:30px;height:30px;border:1.5px solid var(--brown);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .25s ease;opacity:.45;}
+.cursor-ring.hover{transform:translate(-50%,-50%) scale(2.2);opacity:.2;}
+.cursor-ring.panic{animation:cursorPanic .1s infinite;}
+@keyframes cursorPanic{0%{transform:translate(-50%,-50%) scale(3) rotate(0deg);}50%{transform:translate(-50%,-50%) scale(3) rotate(180deg);}100%{transform:translate(-50%,-50%) scale(3) rotate(360deg);}}
+
+.lang-toggle{position:fixed;top:1.5rem;left:1.5rem;z-index:1000;display:flex;border:1px solid rgba(82,71,56,.18);background:rgba(248,245,238,.92);backdrop-filter:blur(8px);border-radius:2px;overflow:hidden;}
+.lang-btn{padding:.38rem .75rem;font-family:'Inter',sans-serif;font-size:.65rem;letter-spacing:.14em;text-transform:uppercase;border:none;background:transparent;cursor:pointer;color:var(--text-muted);transition:all .2s;}
+.lang-btn.active{background:var(--brown);color:var(--butter);}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:1.4rem 2.5rem;display:flex;align-items:center;justify-content:flex-end;transition:all .3s;}
+nav.scrolled{background:rgba(248,245,238,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{font-size:.67rem;letter-spacing:.14em;text-transform:uppercase;color:var(--butter);text-decoration:none;opacity:.65;transition:all .2s;cursor:pointer;}
+.nav-links a:hover{opacity:1;}
+nav.scrolled .nav-links a{color:var(--brown);}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:var(--dark);overflow:hidden;}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:8rem 3rem 5rem 5rem;z-index:2;}
+.hero-label{font-size:.67rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(235,233,221,.45);margin-bottom:2rem;opacity:0;animation:fadeUp .8s .3s ease forwards;}
+.hero-name{font-family:'Cormorant',serif;line-height:.88;opacity:0;animation:fadeUp .8s .5s ease forwards;}
+.hero-name .first{display:block;font-weight:700;font-style:normal;font-size:clamp(4.5rem,7.5vw,9rem);color:var(--butter);letter-spacing:-.02em;}
+.hero-name .last{display:block;font-weight:300;font-style:italic;font-size:clamp(3.2rem,5.5vw,6.8rem);color:rgba(235,233,221,.55);margin-top:.05em;letter-spacing:.01em;}
+.hero-stats{display:flex;gap:3rem;margin-top:3.5rem;padding-top:2rem;border-top:1px solid rgba(235,233,221,.1);opacity:0;animation:fadeUp .8s .9s ease forwards;}
+.stat-num{font-family:'Cormorant',serif;font-size:3rem;font-weight:600;color:var(--butter);line-height:1;cursor:pointer;transition:transform .2s;}
+.stat-num:hover{transform:scale(1.08);}
+.stat-label{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(235,233,221,.3);margin-top:.3rem;}
+.hero-right{position:relative;overflow:hidden;opacity:0;animation:fadeIn 1.2s .2s ease forwards;display:flex;flex-direction:column;}
+.hero-photo-wrap{flex:1;overflow:hidden;position:relative;}
+.hero-photo-wrap::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--dark) 0%,transparent 22%);z-index:1;}
+.hero-img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;}
+.hero-caption-bar{background:rgba(26,18,8,.85);border-top:1px solid rgba(235,233,221,.08);padding:.9rem 1.8rem;z-index:2;}
+.hero-caption-bar p{font-family:'Cormorant',serif;font-style:italic;font-size:1.05rem;color:rgba(235,233,221,.55);line-height:1.5;font-weight:300;}
+.scroll-hint{display:flex;align-items:center;gap:1rem;margin-top:3rem;opacity:0;animation:fadeIn 1s 1.8s ease forwards;}
+.scroll-line{width:40px;height:1px;background:rgba(235,233,221,.22);}
+.scroll-text{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(235,233,221,.22);}
+
+section{padding:6rem 5rem;}
+.section-label{font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:var(--brown-light);margin-bottom:.6rem;}
+
+/* ABOUT */
+.about{background:var(--butter-light);display:grid;grid-template-columns:1fr 2fr;gap:5rem;align-items:start;}
+.about-left h2{font-family:'Cormorant',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;line-height:1.05;color:var(--brown);}
+.about-left h2 em{font-style:italic;font-weight:300;display:block;color:var(--brown-mid);}
+.about-right p{font-size:.9rem;line-height:1.9;color:var(--brown);margin-bottom:1.1rem;font-weight:300;}
+.about-right p strong{font-weight:600;}
+.personality-strip{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.5rem 0 0;}
+.p-tag{font-size:.72rem;padding:.38rem .85rem;border:1.5px solid rgba(82,71,56,.2);color:var(--brown);border-radius:50px;font-weight:500;transition:all .2s;cursor:default;}
+.p-tag:hover{background:var(--brown);color:var(--butter);border-color:var(--brown);}
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:2.5rem;border:1px solid var(--border);}
+.skill-item{padding:1.3rem;background:var(--cream);border:1px solid var(--border);transition:background .25s;}
+.skill-item:hover{background:var(--brown);}
+.skill-item:hover .skill-name,.skill-item:hover .skill-desc{color:var(--butter)!important;}
+.skill-name{font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;color:var(--brown);margin-bottom:.25rem;font-weight:600;transition:color .25s;}
+.skill-desc{font-size:.75rem;color:var(--text-muted);line-height:1.4;transition:color .25s;}
+
+/* EXPERIENCE */
+.experience{background:var(--brown);color:var(--butter);}
+.experience .section-label{color:rgba(235,233,221,.35);}
+.exp-header{margin-bottom:3rem;}
+.exp-header h2{font-family:'Cormorant',serif;font-size:clamp(2rem,3vw,3rem);font-weight:700;color:var(--butter);}
+.exp-header h2 em{font-style:italic;font-weight:300;}
+.exp-list{display:flex;flex-direction:column;}
+.exp-item{display:grid;grid-template-columns:145px 1fr auto;gap:2rem;padding:2.2rem 0;border-bottom:1px solid rgba(235,233,221,.08);align-items:start;transition:padding .3s;}
+.exp-item:hover{padding-left:.6rem;}
+.exp-date{font-size:.67rem;color:rgba(235,233,221,.26);letter-spacing:.08em;padding-top:.15rem;}
+.exp-content h3{font-family:'Cormorant',serif;font-size:1.4rem;font-weight:600;color:var(--butter);margin-bottom:.2rem;}
+.exp-content h3 a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(235,233,221,.18);transition:border-color .2s;}
+.exp-content h3 a:hover{border-color:rgba(235,233,221,.6);}
+.exp-role{font-size:.7rem;color:rgba(235,233,221,.5);letter-spacing:.04em;margin-bottom:.7rem;}
+.exp-content p{font-size:.8rem;color:rgba(235,233,221,.4);line-height:1.75;font-weight:300;max-width:520px;}
+.exp-tags{display:flex;flex-direction:column;gap:.3rem;align-items:flex-end;}
+.tag{font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;padding:.18rem .5rem;border:1px solid rgba(235,233,221,.12);color:rgba(235,233,221,.3);border-radius:1px;white-space:nowrap;}
+
+/* PROJECTS */
+.projects{background:var(--cream);}
+.projects>h2{font-family:'Cormorant',serif;font-size:clamp(2rem,3vw,3rem);font-weight:700;margin-bottom:3rem;color:var(--brown);}
+.projects>h2 em{font-style:italic;font-weight:300;}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--border);}
+.gallery{position:relative;overflow:hidden;height:260px;background:#111;}
+.gallery-track{position:relative;width:100%;height:100%;}
+.gallery-slide{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity .4s ease;pointer-events:none;}
+.gallery-slide.active{opacity:1;pointer-events:auto;}
+.gallery-slide img{width:100%;height:100%;object-fit:cover;display:block;}
+.gallery-slide video{width:100%;height:100%;object-fit:cover;display:block;}
+.gallery-nav{position:absolute;top:50%;transform:translateY(-50%);width:100%;display:flex;justify-content:space-between;padding:0 .6rem;z-index:5;}
+.gal-btn{width:36px;height:36px;background:rgba(26,18,8,.75);border:none;color:var(--butter);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;line-height:1;transition:background .2s;-webkit-tap-highlight-color:transparent;}
+.gal-btn:hover{background:var(--brown);}
+.gallery-dots{position:absolute;bottom:.6rem;left:50%;transform:translateX(-50%);display:flex;gap:.35rem;z-index:5;}
+.gdot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent;}
+.gdot.active{background:rgba(255,255,255,.88);}
+.gallery-count{position:absolute;top:.5rem;right:.55rem;background:rgba(26,18,8,.55);color:var(--butter);font-size:.6rem;padding:.2rem .5rem;border-radius:2px;z-index:5;letter-spacing:.06em;}
+.gal-btn{width:30px;height:30px;background:rgba(26,18,8,.7);border:none;color:var(--butter);border-radius:50%;cursor:pointer;pointer-events:all;display:flex;align-items:center;justify-content:center;font-size:.95rem;line-height:1;transition:background .2s;}
+.gal-btn:hover{background:var(--brown);}
+.gallery-dots{position:absolute;bottom:.6rem;left:50%;transform:translateX(-50%);display:flex;gap:.35rem;z-index:5;}
+.gdot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer;transition:background .2s;}
+.gdot.active{background:rgba(255,255,255,.85);}
+.gallery-count{position:absolute;top:.5rem;right:.55rem;background:rgba(26,18,8,.55);color:var(--butter);font-size:.58rem;padding:.2rem .5rem;border-radius:2px;z-index:5;letter-spacing:.06em;}
+.video-wrap{height:260px;position:relative;background:#111;}
+.video-wrap video{width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:0;left:0;}
+.video-poster{width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:0;left:0;transition:opacity .3s;}
+.video-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;cursor:pointer;background:rgba(26,18,8,.22);}
+.play-btn{width:60px;height:60px;background:rgba(235,233,221,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .2s,background .2s;-webkit-tap-highlight-color:transparent;}
+.play-btn:hover{transform:scale(1.08);background:var(--butter);}
+.project-card{background:var(--cream);overflow:hidden;position:relative;}
+.project-body{padding:1.5rem;background:var(--cream);position:relative;transition:background .35s;}
+.project-card:hover .project-body{background:var(--brown);}
+.project-card:hover .project-type,.project-card:hover .project-title,.project-card:hover .project-desc,.project-card:hover .project-loc{color:var(--butter)!important;opacity:1;}
+.project-num{font-family:'Cormorant',serif;font-size:2.2rem;font-weight:600;color:rgba(82,71,56,.06);position:absolute;top:.6rem;right:1rem;line-height:1;transition:color .35s;}
+.project-card:hover .project-num{color:rgba(235,233,221,.08);}
+.project-type{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--brown-light);margin-bottom:.45rem;transition:color .35s;}
+.project-title{font-family:'Cormorant',serif;font-size:1.2rem;font-weight:600;color:var(--brown);margin-bottom:.45rem;line-height:1.2;transition:color .35s;}
+.project-desc{font-size:.77rem;color:var(--text-muted);line-height:1.6;font-weight:300;margin-bottom:.7rem;transition:color .35s;}
+.project-loc{font-size:.62rem;letter-spacing:.1em;color:var(--text-muted);text-transform:uppercase;transition:color .35s;opacity:.7;}
+
+/* EDUCATION */
+.education{background:var(--cream2);}
+.education h2{font-family:'Cormorant',serif;font-size:clamp(1.8rem,2.5vw,2.5rem);font-weight:700;margin-bottom:2.5rem;color:var(--brown);}
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);}
+.edu-card{background:var(--cream);padding:1.8rem;border:1px solid var(--border);transition:background .25s;}
+.edu-card:hover{background:var(--brown-mid);}
+.edu-card:hover .edu-year,.edu-card:hover .edu-title,.edu-card:hover .edu-sub{color:var(--butter)!important;}
+.edu-year{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--brown-light);margin-bottom:.45rem;transition:color .25s;}
+.edu-title{font-family:'Cormorant',serif;font-size:1.1rem;font-weight:600;color:var(--brown);margin-bottom:.25rem;line-height:1.25;transition:color .25s;}
+.edu-sub{font-size:.76rem;color:var(--text-muted);line-height:1.5;transition:color .25s;}
+
+/* TOOLS */
+.tools{background:var(--dark);padding:6rem 5rem;}
+.tools .section-label{color:rgba(235,233,221,.3);}
+.tools h2{font-family:'Cormorant',serif;font-size:clamp(2rem,3vw,3rem);font-weight:700;margin-bottom:3rem;color:var(--butter);}
+.tools h2 em{font-style:italic;font-weight:300;}
+.tools-section-label{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(235,233,221,.3);margin-bottom:.7rem;}
+.tools-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2rem;}
+.tool-pill{padding:.44rem .95rem;border:1px solid rgba(235,233,221,.14);font-size:.75rem;color:var(--butter);border-radius:50px;transition:all .2s;}
+.tool-pill:hover{background:var(--butter);color:var(--brown);}
+.tool-pill.ai{border-color:rgba(235,233,221,.28);}
+
+/* CONTACT */
+.contact{background:var(--brown);color:var(--butter);text-align:center;padding:8rem 5rem;position:relative;overflow:hidden;}
+.contact::before{content:'EG';font-family:'Cormorant',serif;font-size:22rem;font-weight:700;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:rgba(235,233,221,.025);pointer-events:none;}
+.contact-label{font-size:.64rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(235,233,221,.3);margin-bottom:1.5rem;}
+.contact h2{font-family:'Cormorant',serif;font-size:clamp(2.5rem,5vw,5.5rem);font-weight:700;margin-bottom:3.5rem;color:var(--butter);line-height:.9;position:relative;z-index:1;}
+.contact h2 em{font-style:italic;font-weight:300;}
+.contact-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;position:relative;z-index:1;}
+.contact-link{display:flex;align-items:center;gap:.55rem;padding:.7rem 1.4rem;border:1px solid rgba(235,233,221,.18);color:var(--butter);text-decoration:none;font-size:.75rem;letter-spacing:.05em;border-radius:2px;transition:all .2s;}
+.contact-link:hover{background:var(--butter);color:var(--brown);border-color:var(--butter);}
+.contact-flag{font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;color:rgba(235,233,221,.23);margin-top:2.5rem;position:relative;z-index:1;}
+.contact-flag span{color:rgba(235,233,221,.48);}
+
+footer{background:#0f0a04;padding:1.5rem 5rem;display:flex;justify-content:space-between;align-items:center;}
+footer p{font-size:.67rem;color:rgba(235,233,221,.15);letter-spacing:.08em;}
+footer .footer-name{font-family:'Cormorant',serif;font-size:.95rem;color:rgba(235,233,221,.23);cursor:default;}
+
+/* SECRET PAGE */
+.secret-page{display:none;position:fixed;inset:0;background:#1a0e08;z-index:99999;overflow-y:auto;padding:4rem;}
+.secret-page.show{display:block;animation:fadeIn .5s ease;}
+.secret-close{position:fixed;top:2rem;right:2rem;background:transparent;border:1px solid rgba(235,233,221,.3);color:var(--butter);font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;padding:.5rem 1rem;cursor:pointer;border-radius:2px;transition:all .2s;}
+.secret-close:hover{background:var(--butter);color:var(--brown);}
+.secret-title{font-family:'Cormorant',serif;font-size:clamp(2.5rem,5vw,5rem);font-weight:700;color:var(--butter);margin-bottom:.5rem;}
+.secret-sub{font-family:'Cormorant',serif;font-style:italic;font-size:1.2rem;color:rgba(235,233,221,.4);margin-bottom:3rem;font-weight:300;}
+.secret-item{border-bottom:1px solid rgba(235,233,221,.07);padding:1.5rem 0;display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.secret-official{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(235,233,221,.3);margin-bottom:.4rem;}
+.secret-official-text{font-size:.9rem;color:rgba(235,233,221,.5);font-weight:300;}
+.secret-real{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--butter);opacity:.6;margin-bottom:.4rem;}
+.secret-real-text{font-family:'Cormorant',serif;font-size:1.15rem;color:var(--butter);font-style:italic;font-weight:300;line-height:1.4;}
+.secret-hint{font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(235,233,221,.18);text-align:center;margin-top:3rem;}
+
+/* EASTER */
+.easter-popup{display:none;position:fixed;z-index:9500;}
+.easter-popup.show{display:block;animation:fadeUp .35s ease;}
+#easterChecklist{bottom:2rem;right:2rem;background:var(--brown);color:var(--butter);padding:1.2rem 1.5rem;border-radius:4px;font-size:.75rem;line-height:1.9;max-width:270px;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+#easterChecklist h4{font-family:'Cormorant',serif;font-size:1.1rem;font-style:italic;margin-bottom:.4rem;}
+#footerSecret{bottom:5rem;right:2rem;background:var(--dark);color:var(--butter);padding:.8rem 1.2rem;border-radius:4px;font-size:.73rem;max-width:300px;border:1px solid rgba(235,233,221,.1);}
+#confettiMsg{top:45%;left:50%;transform:translate(-50%,-50%);background:var(--brown);color:var(--butter);padding:1.5rem 2.5rem;border-radius:4px;font-family:'Cormorant',serif;font-size:1.3rem;font-style:italic;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4);}
+#panicMsg{top:2rem;left:50%;transform:translateX(-50%);background:#8b1a1a;color:#fff;padding:.7rem 1.5rem;border-radius:4px;font-size:.78rem;white-space:nowrap;letter-spacing:.05em;}
+#secretHint{bottom:2rem;left:50%;transform:translateX(-50%);background:rgba(26,14,8,.9);color:var(--butter);padding:.6rem 1.2rem;border-radius:4px;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(235,233,221,.12);}
+
+/* PANIC MODE */
+body.panic-mode{animation:shake .1s infinite;}
+@keyframes shake{0%,100%{transform:translate(0);}25%{transform:translate(-3px,2px);}75%{transform:translate(3px,-2px);}}
+body.panic-mode .hero-name .first{animation:colorCycle 0.5s infinite;}
+@keyframes colorCycle{0%{color:var(--butter);}33%{color:#e8a87c;}66%{color:#c9b08a;}100%{color:var(--butter);}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes glitch{0%,100%{transform:translate(0);}25%{transform:translate(-3px,2px) skewX(2deg);}75%{transform:translate(3px,-2px) skewX(-2deg);}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+.en{display:none;}
+body.lang-en .uk{display:none;}
+body.lang-en .en{display:block;}
+body.lang-en .en-inline{display:inline;}
+body.lang-en .uk-inline{display:none;}
+.en-inline{display:none;}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;}
+  .hero-right{min-height:65vw;}
+  .hero-photo-wrap{min-height:65vw;}
+  .hero-photo-wrap::after{background:linear-gradient(to bottom,transparent 50%,var(--dark) 100%);}
+  .hero-left{padding:5rem 1.5rem 3rem;}
+  .about{grid-template-columns:1fr;gap:2rem;}
+  section{padding:4rem 1.5rem;}
+  .tools{padding:4rem 1.5rem;}
+  .projects-grid{grid-template-columns:1fr;}
+  .edu-grid{grid-template-columns:1fr;}
+  .skills-grid{grid-template-columns:1fr 1fr;}
+  .exp-item{grid-template-columns:1fr;gap:.7rem;}
+  .exp-tags{flex-direction:row;flex-wrap:wrap;}
+  nav{padding:1rem 1.5rem;}
+  .nav-links{gap:1rem;}
+  .lang-toggle{top:auto;bottom:1.5rem;left:50%;transform:translateX(-50%);}
+  footer{flex-direction:column;gap:.4rem;text-align:center;padding:1.2rem 1.5rem;}
+  .contact{padding:5rem 1.5rem;}
+  .secret-item{grid-template-columns:1fr;}
+  .secret-page{padding:2rem 1.5rem;}
+}
+
+/* MUSIC BUTTON */
+.music-btn{
+  position:fixed;bottom:2rem;right:2rem;z-index:1001;
+  display:flex;align-items:center;gap:.6rem;
+  background:rgba(61,36,21,.85);backdrop-filter:blur(8px);
+  border:1px solid rgba(235,233,221,.18);
+  color:var(--butter);padding:.55rem 1rem .55rem .7rem;
+  border-radius:50px;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:.68rem;letter-spacing:.08em;
+  transition:all .25s;box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.music-btn:hover{background:rgba(61,36,21,1);border-color:rgba(235,233,221,.35);}
+.music-btn .play-ico{
+  width:22px;height:22px;border-radius:50%;
+  background:rgba(235,233,221,.15);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .2s;
+}
+.music-btn:hover .play-ico{background:rgba(235,233,221,.25);}
+.music-btn .play-ico svg{margin-left:2px;}
+.music-btn .music-label{white-space:nowrap;}
+.music-btn.playing .play-ico{background:rgba(235,233,221,.2);}
+/* Пульсація коли грає */
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(0,0,0,.3);}50%{box-shadow:0 4px 28px rgba(82,71,56,.5);}}
+.music-btn.playing{animation:pulse 2s ease infinite;}
+</style>
+</head>
+<body>
+
+<!-- SECRET PAGE -->
+<div class="secret-page" id="secretPage">
+  <button class="secret-close" onclick="closeSecret()">✕ Вийти</button>
+  <div style="max-width:700px;margin:0 auto;">
+    <div class="secret-title">Не для резюме</div>
+    <div class="secret-sub">але про мене — чесно і по-людськи</div>
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Танці</div>
+      <div class="secret-real-text">Це не хобі і не спорт — це моя перезагрузка. Після танців я знову людина. Обожнюю це відчуття.</div>
+    </div>
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Нові місця</div>
+      <div class="secret-real-text">Кайфую від того щоб досліджувати щось нове — місто, країну, кафе за рогом. Мені важливо не просто побачити, а відчути і зрозуміти. Туристом бути нудно.</div>
+    </div>
+
+
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Книжки</div>
+      <div class="secret-real-text">Люблю класику і те, в чому можна знайти щось про себе. Психологію і наукпоп читаю через силу — але читаю, бо розумію що корисно. Не завжди легко, завжди варто.</div>
+    </div>
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Харків</div>
+      <div class="secret-real-text">Прожила там рік. Він забрав моє серце і не повертає. Не можу пояснити — просто так буває з містами.</div>
+    </div>
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Мене часто називають найпозитивнішою</div>
+      <div class="secret-real-text">І я правда не можу з цим посперечатися. У мене майже завжди гарний настрій — не знаю звідки, але є і є.</div>
+    </div>
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Реаліст, не мрійниця</div>
+      <div class="secret-real-text">Мені не потрібні далекі мрії щоб рухатись вперед. Я беру те що маю зараз, роблю з цим максимум — і результат говорить сам за себе. Це не обмеженість, це сила.</div>
+    </div>
+
+    <div class="secret-item" style="display:block;padding:1.5rem 0;">
+      <div class="secret-real" style="margin-bottom:.6rem;">Штучне освітлення — особистий ворог</div>
+      <div class="secret-real-text">Типовий зумер — можу сидіти у темряві годинами. Але якщо серйозно: великі вікна і денне світло — це моя умова для нормального існування. Без цього не те.</div>
+    </div>
+
+    <div class="secret-hint">Якщо дочитала до сюди — вже знаєш мене краще ніж більшість. Привіт ☕</div>
+  </div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="easter-popup" id="easterChecklist"><h4>Day-of checklist</h4>✓ Підрядники підтверджені<br>✓ Таймінг роздрукований ×3<br>✓ Backup план є<br>✓ Зарядник не забула<br>✓ Каву випито<br>✓ Посмішка ввімкнена<br><span style="opacity:.3;font-size:.67rem">← типовий ранок івент-менеджера</span></div>
+<div class="easter-popup" id="footerSecret"></div>
+<div class="easter-popup" id="confettiMsg">🎊 Ти знайшла пасхалку!</div>
+
+<div class="easter-popup" id="secretHint">🔐 підказка прихована десь на сторінці</div>
+
+<div class="lang-toggle">
+  <button class="lang-btn active" id="btnUk" onclick="setLang('uk')">УКР</button>
+  <button class="lang-btn" id="btnEn" onclick="setLang('en')">ENG</button>
+</div>
+
+<nav id="mainNav">
+  <ul class="nav-links">
+    <li><a onclick="goTo('about')"><span class="uk-inline">Про мене</span><span class="en-inline">About</span></a></li>
+    <li><a onclick="goTo('experience')"><span class="uk-inline">Досвід</span><span class="en-inline">Experience</span></a></li>
+    <li><a onclick="goTo('projects')"><span class="uk-inline">Проєкти</span><span class="en-inline">Projects</span></a></li>
+    <li><a onclick="goTo('education')"><span class="uk-inline">Освіта</span><span class="en-inline">Education</span></a></li>
+    <li><a onclick="goTo('contact')"><span class="uk-inline">Контакт</span><span class="en-inline">Contact</span></a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-left">
+    <p class="hero-label uk">Event Experience Producer · Дніпро / Київ</p>
+    <p class="hero-label en">Event Experience Producer · Dnipro / Kyiv</p>
+    <h1 class="hero-name">
+      <span class="first">Єлизавета</span>
+      <span class="last">Ганенко</span>
+    </h1>
+    <div class="hero-stats">
+      <div><div class="stat-num" id="s1">50+</div><div class="stat-label uk">подій</div><div class="stat-label en">events</div></div>
+      <div><div class="stat-num" id="s2">3</div><div class="stat-label uk">роки досвіду</div><div class="stat-label en">years exp.</div></div>
+      <div><div class="stat-num" id="s3">5</div><div class="stat-label uk">країн</div><div class="stat-label en">countries</div></div>
+    </div>
+    <div class="scroll-hint"><div class="scroll-line"></div><span class="scroll-text uk-inline">Гортайте</span><span class="scroll-text en-inline">Scroll</span></div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo-wrap">
+      <img class="hero-img" src="photos/hero.jpg" alt="Єлизавета Ганенко">
+    </div>
+    <div class="hero-caption-bar">
+      <p class="uk">В руках з ігристим, бо видихатись — не моя стратегія.</p>
+      <p class="en">Champagne in hand, because slowing down is not my strategy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left reveal">
+    <p class="section-label uk">Про мене</p><p class="section-label en">About</p>
+    <h2 class="uk">Факти.<br><em>Без лірики.</em></h2>
+    <h2 class="en">Facts.<br><em>No fluff.</em></h2>
+  </div>
+  <div class="about-right reveal">
+    <p class="uk"><strong>3 роки</strong> в івент-індустрії, 4 агенції, <strong>50+ реалізованих проєктів</strong>: весілля, корпоративи, бізнес-форуми, приватні події, фестивалі — від 15 до 80 гостей, бюджети від 600€ до 200 000€.</p>
+    <p class="en"><strong>3 years</strong> in events, 4 agencies, <strong>50+ completed projects</strong>: weddings, corporate events, business forums, private parties, festivals — 15 to 80 guests, budgets from €600 to €200,000.</p>
+    <p class="uk">Одночасно веду клієнтів, офіс і координацію в одній позиції. Координувала до <strong>40 підрядників</strong> паралельно на одному проєкті — в різних країнах, дистанційно, без втрати якості. Швидко і без ескалації вирішую конфлікти. Готую концепції, кошториси, презентації. Менторю стажерів.</p>
+    <p class="en">Managing clients, office and coordination simultaneously. Coordinated up to <strong>40 vendors</strong> in parallel across multiple countries — remotely, without losing quality. Resolves conflicts quickly and calmly. Creates concepts, budgets, presentations. Mentors interns.</p>
+    <p class="uk">Активно інтегрую AI у робочі процеси: генерація мудбордів і візуалів для клієнтів, відео-контент, тексти, автоматизація операційних задач. Копірайтерські навички, досвід SMM і графічного дизайну.</p>
+    <p class="en">Actively integrates AI into workflows: moodboard and visual generation for clients, video content, copywriting, operational automation. SMM and graphic design experience.</p>
+    <div class="personality-strip">
+      <span class="p-tag uk">Горю своєю справою</span><span class="p-tag en">Passionate about events</span>
+      <span class="p-tag uk">Вічний учень</span><span class="p-tag en">Always learning</span>
+      <span class="p-tag uk">Відкрита до викликів</span><span class="p-tag en">Challenge-ready</span>
+      <span class="p-tag uk">Люблю людей</span><span class="p-tag en">People-first</span>
+      <span class="p-tag uk">Енергійна</span><span class="p-tag en">High energy</span>
+      <span class="p-tag uk">Спокійна в кризі</span><span class="p-tag en">Calm in crisis</span>
+      <span class="p-tag uk">Уважна до деталей</span><span class="p-tag en">Detail-oriented</span>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-item"><div class="skill-name uk">Event Management</div><div class="skill-name en">Event Management</div><div class="skill-desc uk">Повний цикл · всі формати · до 80 гостей</div><div class="skill-desc en">Full cycle · all formats · up to 80 guests</div></div>
+      <div class="skill-item"><div class="skill-name uk">Vendor Coordination</div><div class="skill-name en">Vendor Coordination</div><div class="skill-desc uk">До 40 підрядників · мультикраїнно · дистанційно</div><div class="skill-desc en">Up to 40 vendors · multi-country · remote</div></div>
+      <div class="skill-item"><div class="skill-name uk">Client Management</div><div class="skill-name en">Client Management</div><div class="skill-desc uk">Брифінг · онбординг · ведення від А до Я</div><div class="skill-desc en">Briefing · onboarding · end-to-end handling</div></div>
+      <div class="skill-item"><div class="skill-name uk">Budget Management</div><div class="skill-name en">Budget Management</div><div class="skill-desc uk">600€ — 200 000€ · кошториси · контроль</div><div class="skill-desc en">€600 — €200K · estimates · cost control</div></div>
+      <div class="skill-item"><div class="skill-name uk">AI & Content</div><div class="skill-name en">AI & Content</div><div class="skill-desc uk">Мудборди · відео · тексти · автоматизація</div><div class="skill-desc en">Moodboards · video · copy · automation</div></div>
+      <div class="skill-item"><div class="skill-name uk">Creative Production</div><div class="skill-name en">Creative Production</div><div class="skill-desc uk">SMM · дизайн · презентації · сценарії</div><div class="skill-desc en">SMM · design · presentations · scripts</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="exp-header reveal">
+    <p class="section-label uk">Досвід</p><p class="section-label en">Experience</p>
+    <h2 class="uk"><em>Де</em> працювала</h2><h2 class="en"><em>Where</em> I worked</h2>
+  </div>
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-date">06.2025 — <span class="uk-inline">сьогодні</span><span class="en-inline">now</span></div>
+      <div class="exp-content">
+        <h3><a href="https://www.instagram.com/partymakers.event?igsh=MWI2NTE3bXFraGU0OA==" target="_blank">PartyMakers</a> / <a href="https://www.instagram.com/rgbideagroup?igsh=dXZ0Zzhyd281dTY5" target="_blank">RGB IDEA GROUP</a></h3>
+        <div class="exp-role">Event Manager · Client Manager · Office Manager · Coordinator</div>
+        <p class="uk">Повний цикл організації приватних і корпоративних заходів. Ведення клієнтів від першого контакту до постпродакшену. Координація до 40 підрядників у кількох країнах. Розробка концепцій і презентацій для продажу. SMM-контент. Менторинг стажерів. Управління офісними процесами.</p>
+        <p class="en">Full-cycle private and corporate event management. Client handling from first contact to post-production. Coordinating up to 40 vendors across multiple countries. Concept and sales presentation development. SMM content. Mentoring interns. Office process management.</p>
+      </div>
+      <div class="exp-tags"><span class="tag">Dnipro / Kyiv</span><span class="tag uk">Корпоративи</span><span class="tag en">Corporate</span><span class="tag uk">Бюджети до 200K€</span><span class="tag en">Budgets to €200K</span></div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-date">11.2024 — 05.2025</div>
+      <div class="exp-content">
+        <h3><a href="https://www.instagram.com/pulya_events?igsh=aXQzd2h6cWljYnVo" target="_blank">Pulya Events</a></h3>
+        <div class="exp-role">Project Coordinator · Creative Producer · Graphic Designer</div>
+        <p class="uk">Координація приватних заходів і комунікація з артистами та підрядниками. Розробка сценаріїв виступів і текстів. Контент для соцмереж: знімання, монтаж, публікація. Дизайн запрошень, презентацій, поліграфії та брендованих матеріалів. Брейншторми і креативна розробка концепцій.</p>
+        <p class="en">Coordination of private events and communication with artists and vendors. Script and speech writing. Social media content: shooting, editing, publishing. Design of invitations, presentations, print and branded materials. Brainstorming and creative concept development.</p>
+      </div>
+      <div class="exp-tags"><span class="tag">Дніпро</span><span class="tag uk">Креатив</span><span class="tag en">Creative</span><span class="tag">SMM</span></div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-date">04 — 09.2024</div>
+      <div class="exp-content">
+        <h3><a href="https://www.instagram.com/event_wedding_group?igsh=MTI3Y21kZGVod2MzYQ==" target="_blank">Event Wedding Group</a></h3>
+        <div class="exp-role uk">Координатор весіль</div><div class="exp-role en">Wedding Coordinator</div>
+        <p class="uk">Координація весіль повного циклу: підготовка, day-of менеджмент, робота з парами та підрядниками. Перший досвід у структурованій агенції.</p>
+        <p class="en">Full-cycle wedding coordination: preparation, day-of management, working with couples and vendor teams.</p>
+      </div>
+      <div class="exp-tags"><span class="tag">Дніпро</span><span class="tag uk">Весілля</span><span class="tag en">Weddings</span></div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-date">04.2023 — 01.2024</div>
+      <div class="exp-content">
+        <h3><a href="https://www.instagram.com/prmg.ukraine?igsh=emhsc3M3MzU4NW95" target="_blank" class="uk">БФ «PEREMOGA»</a><a href="https://www.instagram.com/prmg.ukraine?igsh=emhsc3M3MzU4NW95" target="_blank" class="en">CF "PEREMOGA"</a></h3>
+        <div class="exp-role uk">Комунікації · Організація подій · SMM</div><div class="exp-role en">Communications · Events · SMM</div>
+        <p class="uk">Організація благодійних заходів різного масштабу. Комунікації з партнерами та підрядниками. Ведення сторінок у соціальних мережах.</p>
+        <p class="en">Organising charity events of various scales. Partner and vendor communication. Social media management.</p>
+      </div>
+      <div class="exp-tags"><span class="tag uk">Благодійність</span><span class="tag en">Charity</span><span class="tag">SMM</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <p class="section-label reveal uk">Вибрані проєкти</p><p class="section-label reveal en">Selected Projects</p>
+  <h2 class="reveal uk"><em>Що</em> робила</h2><h2 class="reveal en"><em>What</em> I did</h2>
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="gallery" id="g1">
+        <div class="gallery-track" id="gt1">
+          <div class="gallery-slide active"><img src="photos/yacht1.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/yacht2.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/yacht3.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/yacht4.jpg" alt=""></div>
+        </div>
+        <div class="gallery-count" id="gc1">1 / 4</div>
+        <div class="gallery-nav"><button class="gal-btn" onclick="galPrev(1)">&#8249;</button><button class="gal-btn" onclick="galNext(1)">&#8250;</button></div>
+        <div class="gallery-dots" id="gd1"></div>
+      </div>
+      <div class="project-body"><div class="project-num">01</div>
+        <div class="project-type uk">Приватна подія · А до Я</div><div class="project-type en">Private Event · A to Z</div>
+        <div class="project-title uk">Освідчення на яхті Edem Kyiv</div><div class="project-title en">Proposal on Edem Kyiv Yacht</div>
+        <div class="project-desc uk">Самостійна організація від нуля: концепція, декор, підрядники, таймінг, координація в день події.</div>
+        <div class="project-desc en">Self-managed from scratch: concept, decor, vendors, timeline, day-of coordination.</div>
+        <div class="project-loc">🇺🇦 Kyiv, Ukraine</div>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="gallery" id="g2">
+        <div class="gallery-track" id="gt2">
+          <div class="gallery-slide active"><img src="photos/normandy1.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/normandy2.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/normandy3.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/normandy4.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/normandy5.jpg" alt=""></div>
+        </div>
+        <div class="gallery-count" id="gc2">1 / 5</div>
+        <div class="gallery-nav"><button class="gal-btn" onclick="galPrev(2)">&#8249;</button><button class="gal-btn" onclick="galNext(2)">&#8250;</button></div>
+        <div class="gallery-dots" id="gd2"></div>
+      </div>
+      <div class="project-body"><div class="project-num">02</div>
+        <div class="project-type uk">Весілля · Дистанційна логістика</div><div class="project-type en">Wedding · Remote Logistics</div>
+        <div class="project-title uk">Весілля в Нормандії</div><div class="project-title en">Wedding in Normandy</div>
+        <div class="project-desc uk">Повний логістичний супровід дистанційно: підрядники, переміщення гостей, таймінги, зв'язок в реальному часі.</div>
+        <div class="project-desc en">Full remote logistics: vendors, guest transfers, timelines, real-time communication.</div>
+        <div class="project-loc">🇫🇷 Normandy, France</div>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="video-wrap" id="videoWrap" onclick="playWarsaw()">
+        <video id="warsawVid" preload="metadata" playsinline webkit-playsinline muted style="opacity:0;z-index:2;">
+          <source src="photos/warsaw.mp4" type="video/mp4">
+        </video>
+        <img class="video-poster" id="videoPoster" src="photos/show2.jpg" alt="Warsaw wedding" style="z-index:1;">
+        <div class="video-overlay" id="warsawOverlay" style="z-index:3;">
+          <div class="play-btn"><svg width="18" height="20" viewBox="0 0 18 20" fill="#3d2415"><polygon points="2,0 18,10 2,20"/></svg></div>
+        </div>
+      </div>
+      <div class="project-body"><div class="project-num">03</div>
+        <div class="project-type uk">Весілля · Міжнародне</div><div class="project-type en">Wedding · International</div>
+        <div class="project-title uk">Весілля у Варшаві</div><div class="project-title en">Wedding in Warsaw</div>
+        <div class="project-desc uk">Координація декору з польськими підрядниками. Комунікація з локацією та ведучим. Всі матеріали заходу.</div>
+        <div class="project-desc en">Decor coordination with Polish vendors. Venue and host communication. All event materials.</div>
+        <div class="project-loc">🇵🇱 Warsaw, Poland</div>
+      </div>
+    </div>
+    <div class="project-card reveal" style="grid-column:span 2;">
+      <div class="gallery" id="g4" style="height:320px;">
+        <div class="gallery-track" id="gt4">
+          <div class="gallery-slide active"><img src="photos/georgia.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/stage1.jpg" alt="" style="object-position:50% 85%;"></div>
+          <div class="gallery-slide"><img src="photos/stage2.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/show1.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/show2.jpg" alt=""></div>
+          <div class="gallery-slide"><img src="photos/show3.jpg" alt=""></div>
+        </div>
+        <div class="gallery-count" id="gc4">1 / 6</div>
+        <div class="gallery-nav"><button class="gal-btn" onclick="galPrev(4)">&#8249;</button><button class="gal-btn" onclick="galNext(4)">&#8250;</button></div>
+        <div class="gallery-dots" id="gd4"></div>
+      </div>
+      <div class="project-body"><div class="project-num">04</div>
+        <div class="project-type uk">3-денний день народження · Міжнародний</div><div class="project-type en">3-day Birthday · International</div>
+        <div class="project-title uk">3-денний день народження, Тбілісі</div><div class="project-title en">3-day Birthday, Tbilisi</div>
+        <div class="project-desc uk">Супровід артистів: побут, програма, логістика. Ведення бюджету. Операційний менеджмент міжнародного проєкту протягом трьох днів.</div>
+        <div class="project-desc en">Full artist support: logistics, schedule, budget management. International project operations across three days.</div>
+        <div class="project-loc">🇬🇪 Tbilisi, Georgia</div>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="gallery" style="height:260px;background:var(--brown);display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;color:var(--butter);opacity:.25;">
+          <div style="font-family:'Cormorant',serif;font-size:4rem;font-weight:600;line-height:1;">VF</div>
+          <div style="font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;margin-top:.5rem;">Varfamily</div>
+        </div>
+      </div>
+      <div class="project-body"><div class="project-num">05</div>
+        <div class="project-type uk">Корпоратив · Бізнес-подія</div><div class="project-type en">Corporate · Business Event</div>
+        <div class="project-title">Varfamily Corporate Event</div>
+        <div class="project-desc uk">Розробка чотирьох концепцій, оформлення в презентації, захист перед замовником.</div>
+        <div class="project-desc en">Four concepts developed, presented to client, full execution.</div>
+        <div class="project-loc">🇺🇦 Dnipro, Ukraine</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="education" id="education">
+  <p class="section-label reveal uk">Освіта та навчання</p><p class="section-label reveal en">Education & Learning</p>
+  <h2 class="reveal uk"><em>Постійно</em> вчуся</h2><h2 class="reveal en"><em>Always</em> learning</h2>
+  <div class="edu-grid reveal">
+    <div class="edu-card"><div class="edu-year">2021 — 2025</div><div class="edu-title uk">ХНЕУ ім. Семена Кузнеця — Бакалавр</div><div class="edu-title en">KSUE — Bachelor's Degree</div><div class="edu-sub uk">Журналістика · Реклама і зв'язки з громадськістю</div><div class="edu-sub en">Journalism · Advertising & PR</div></div>
+    <div class="edu-card"><div class="edu-year">2024</div><div class="edu-title">AInfluencer 4.0</div><div class="edu-sub">Анна Баум · AI у роботі</div></div>
+    <div class="edu-card"><div class="edu-year">2023</div><div class="edu-title">Social Impact Marketing</div><div class="edu-sub">Skvot</div></div>
+    <div class="edu-card"><div class="edu-year">2025</div><div class="edu-title uk">Топ-менеджмент</div><div class="edu-title en">Top Management</div><div class="edu-sub">Laba</div></div>
+    <div class="edu-card"><div class="edu-year">2026</div><div class="edu-title uk">Особистий бренд</div><div class="edu-title en">Personal Brand</div><div class="edu-sub">Skvot</div></div>
+    <div class="edu-card"><div class="edu-year">2026</div><div class="edu-title uk">Презентації</div><div class="edu-title en">Presentations</div><div class="edu-sub">Андрій Шевчук</div></div>
+    <div class="edu-card"><div class="edu-year">2025</div><div class="edu-title uk">Творча цінність</div><div class="edu-title en">Creative Value</div><div class="edu-sub">Паша Вржещ</div></div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section class="tools" id="tools">
+  <div class="reveal"><p class="section-label uk">Інструменти</p><p class="section-label en">Tools</p>
+  <h2 class="uk">З <em>чим працюю</em></h2><h2 class="en">What I <em>work with</em></h2></div>
+  <div class="reveal"><p class="tools-section-label">AI Tools</p>
+  <div class="tools-row"><span class="tool-pill ai">Midjourney</span><span class="tool-pill ai">Leonardo AI</span><span class="tool-pill ai">Kling AI</span><span class="tool-pill ai">Claude</span><span class="tool-pill ai">ChatGPT</span><span class="tool-pill ai">Gemini</span></div></div>
+  <div class="reveal"><p class="tools-section-label uk">Операційні</p><p class="tools-section-label en">Operational</p>
+  <div class="tools-row"><span class="tool-pill">Notion</span><span class="tool-pill">Google Sheets</span><span class="tool-pill">Google Docs</span><span class="tool-pill">Google Forms</span><span class="tool-pill">Google Drive</span><span class="tool-pill">Canva</span><span class="tool-pill uk">Монтаж відео</span><span class="tool-pill en">Video Editing</span><span class="tool-pill uk">Фоторедагування</span><span class="tool-pill en">Photo Editing</span></div></div>
+  <div class="reveal"><p class="tools-section-label uk">Мови</p><p class="tools-section-label en">Languages</p>
+  <div class="tools-row">
+    <span class="tool-pill">🇺🇦 <span class="uk-inline">Українська — вільно</span><span class="en-inline">Ukrainian — native</span></span>
+    <span class="tool-pill">🇬🇧 English — B1-B2</span>
+    <span class="tool-pill"><span class="uk-inline">російська — вільно</span><span class="en-inline">Russian — fluent</span></span>
+  </div></div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <p class="contact-label uk">Зв'язок</p><p class="contact-label en">Contact</p>
+  <h2 class="uk">Єлизавета<br><em>Ганенко</em></h2><h2 class="en">Yelyzaveta<br><em>Hanenko</em></h2>
+  <div class="contact-links">
+    <a href="tel:+380961855744" class="contact-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.69A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>+380 96 185 5744</a>
+    <a href="mailto:elganenko.w@gmail.com" class="contact-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>elganenko.w@gmail.com</a>
+    <a href="https://www.instagram.com/elizabeth_hanenko/" target="_blank" class="contact-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>@elizabeth_hanenko</a>
+    <a href="https://t.me/EliGan_ko" target="_blank" class="contact-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.26 13.26l-2.98-.924c-.648-.204-.66-.648.136-.959l11.64-4.49c.537-.194 1.006.131.838.334z"/></svg>@EliGan_ko</a>
+  </div>
+  <p class="contact-flag uk">Дніпро / Київ, Україна · <span>відкрита до релокації в ЄС</span></p>
+  <p class="contact-flag en">Dnipro / Kyiv, Ukraine · <span>open to EU relocation</span></p>
+</section>
+
+<footer>
+  <p>&copy; 2026 Єлизавета Ганенко</p>
+  <p class="footer-name" id="footerName">Event Experience Producer</p>
+</footer>
+
+<script>
+// CURSOR
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+document.addEventListener('mousemove',e=>{
+  cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';
+  setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);
+  const dark=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hero,.tools,.experience,.contact,.secret-page');
+  cursor.style.background=dark?'var(--butter)':'var(--brown)';
+  ring.style.borderColor=dark?'var(--butter)':'var(--brown)';
+});
+document.querySelectorAll('a,button,.project-card,.skill-item,.p-tag,.gal-btn,.edu-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>ring.classList.remove('hover'));
+});
+
+// NAV
+const mainNav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>mainNav.classList.toggle('scrolled',window.scrollY>window.innerHeight*0.85));
+function goTo(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+function setLang(l){
+  document.body.classList.toggle('lang-en',l==='en');
+  document.getElementById('btnUk').classList.toggle('active',l==='uk');
+  document.getElementById('btnEn').classList.toggle('active',l==='en');
+}
+
+// REVEAL
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*65);});
+},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// GALLERIES — opacity switching (mobile-safe)
+const gS={};
+function initG(id,n){
+  gS[id]={cur:0,n};
+  // Перший слайд — активний
+  const track=document.getElementById('gt'+id);
+  if(!track)return;
+  const slides=track.querySelectorAll('.gallery-slide');
+  slides.forEach((s,i)=>s.classList.toggle('active',i===0));
+  // Dots
+  const dots=document.getElementById('gd'+id);
+  if(!dots)return;
+  dots.innerHTML='';
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');
+    d.className='gdot'+(i===0?' active':'');
+    d.onclick=()=>galGo(id,i);
+    dots.appendChild(d);
+  }
+}
+function galGo(id,n){
+  const s=gS[id];
+  s.cur=((n%s.n)+s.n)%s.n;
+  const track=document.getElementById('gt'+id);
+  if(!track)return;
+  track.querySelectorAll('.gallery-slide').forEach((sl,i)=>sl.classList.toggle('active',i===s.cur));
+  const gc=document.getElementById('gc'+id);
+  if(gc)gc.textContent=(s.cur+1)+' / '+s.n;
+  const dots=document.getElementById('gd'+id);
+  if(dots)dots.querySelectorAll('.gdot').forEach((d,i)=>d.classList.toggle('active',i===s.cur));
+}
+function galNext(id){galGo(id,gS[id].cur+1);}
+function galPrev(id){galGo(id,gS[id].cur-1);}
+initG(1,4);initG(2,5);initG(4,6);
+
+// SWIPE підтримка для мобільного
+document.querySelectorAll('.gallery').forEach(gal=>{
+  let startX=0;
+  gal.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;},{passive:true});
+  gal.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-startX;
+    const id=gal.querySelector('.gallery-track')?.id?.replace('gt','');
+    if(!id||!gS[id])return;
+    if(dx<-40)galNext(id);
+    else if(dx>40)galPrev(id);
+  },{passive:true});
+});
+
+// VIDEO
+function playWarsaw(){
+  const v=document.getElementById('warsawVid');
+  const overlay=document.getElementById('warsawOverlay');
+  const poster=document.getElementById('videoPoster');
+  const wrap=document.getElementById('videoWrap');
+  // Знімаємо mute і показуємо відео
+  v.muted=false;
+  v.style.opacity='1';
+  if(poster)poster.style.opacity='0';
+  overlay.style.display='none';
+  wrap.onclick=null; // прибираємо клік після запуску
+  v.controls=true;
+  v.play().catch(()=>{
+    // Якщо автозвук блоковано — запускаємо без звуку
+    v.muted=true;
+    v.play();
+  });
+}
+
+// SECRET PAGE
+function openSecret(){document.getElementById('secretPage').classList.add('show');document.body.style.overflow='hidden';}
+function closeSecret(){document.getElementById('secretPage').classList.remove('show');document.body.style.overflow='';}
+// Secret: клік по "©" у футері
+document.querySelector('footer p').addEventListener('click',openSecret);
+
+// EASTER EGGS
+// 1. Konami → checklist
+const ks=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let ki=0;
+document.addEventListener('keydown',e=>{e.key===ks[ki]?ki++:ki=0;if(ki===ks.length){showE('easterChecklist',5000);ki=0;}});
+
+// 2. Stats ×5 → confetti
+let clicks=0;
+document.querySelectorAll('.stat-num').forEach(el=>{
+  el.addEventListener('click',()=>{
+    clicks++;el.style.animation='glitch .4s ease';setTimeout(()=>el.style.animation='',400);
+    if(clicks>=5){showE('confettiMsg',2500);boom();clicks=0;}
+  });
+});
+
+// panic mode removed
+
+// 4. Footer hover 3s → секретне повідомлення
+let ft;
+document.getElementById('footerName').addEventListener('mouseenter',()=>{ft=setTimeout(()=>{document.getElementById('footerSecret').textContent='🔍 Уважність до деталей — це не просто слова у резюме.';showE('footerSecret',3000);},3000);});
+document.getElementById('footerName').addEventListener('mouseleave',()=>clearTimeout(ft));
+
+// 5. Top-left corner hover → підказка про секретну сторінку
+let st;
+document.addEventListener('mousemove',e=>{
+  if(e.clientX<120&&e.clientY<80){
+    if(!st)st=setTimeout(()=>showE('secretHint',4000),3000);
+  }else{clearTimeout(st);st=null;}
+});
+
+// 6. Секретна сторінка відкривається по кліку © у футері (вже додано вище)
+// + підказка: подвійний клік по логотипу "EG" у contact секції
+document.querySelector('.contact::before');
+// hack: клік по контакт-секції 3 рази швидко
+let contactClicks=0,contactTimer;
+document.querySelector('.contact').addEventListener('click',e=>{
+  if(e.target.closest('.contact-link'))return;
+  contactClicks++;
+  clearTimeout(contactTimer);
+  contactTimer=setTimeout(()=>contactClicks=0,800);
+  if(contactClicks>=3){openSecret();contactClicks=0;}
+});
+
+function showE(id,dur){const el=document.getElementById(id);el.classList.add('show');setTimeout(()=>el.classList.remove('show'),dur);}
+
+function boom(){
+  const c=['#ebe9dd','#524738','#a08c78','#f5f3ea','#7a6a58'];
+  for(let i=0;i<100;i++){
+    const el=document.createElement('div'),s=5+Math.random()*9;
+    el.style.cssText=`position:fixed;width:${s}px;height:${s}px;border-radius:${Math.random()>.5?'50%':'2px'};background:${c[Math.floor(Math.random()*c.length)]};left:${Math.random()*100}vw;top:-20px;z-index:9999;pointer-events:none;`;
+    document.body.appendChild(el);
+    const d=70+Math.random()*30,dl=Math.random()*400;
+    setTimeout(()=>{el.style.transition=`top ${1.5+Math.random()}s cubic-bezier(.25,.46,.45,.94),opacity .5s ease 1.5s`;el.style.top=d+'vh';},dl);
+    setTimeout(()=>el.remove(),3000+dl);
+  }
+}
+</script>
+
+<!-- MUSIC -->
+<audio id="bgMusic" loop preload="none">
+  <source src="photos/music.mp3" type="audio/mpeg">
+</audio>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+  <div class="play-ico" id="musicIco">
+    <svg id="playIcon" width="10" height="12" viewBox="0 0 10 12" fill="currentColor"><polygon points="0,0 10,6 0,12"/></svg>
+    <svg id="pauseIcon" width="10" height="12" viewBox="0 0 10 12" fill="currentColor" style="display:none"><rect x="0" y="0" width="3.5" height="12" rx="1"/><rect x="6.5" y="0" width="3.5" height="12" rx="1"/></svg>
+  </div>
+  <span class="music-label uk-inline">+ настрій</span>
+  <span class="music-label en-inline">+ vibes</span>
+</button>
+
+<script>
+let playing = false;
+const audio = document.getElementById('bgMusic');
+const btn = document.getElementById('musicBtn');
+
+function toggleMusic(){
+  if(!playing){
+    audio.volume = 0;
+    audio.play().then(()=>{
+      playing = true;
+      btn.classList.add('playing');
+      document.getElementById('playIcon').style.display = 'none';
+      document.getElementById('pauseIcon').style.display = 'block';
+      // Плавне збільшення гучності
+      let vol = 0;
+      const fade = setInterval(()=>{
+        vol = Math.min(vol + 0.05, 0.35);
+        audio.volume = vol;
+        if(vol >= 0.35) clearInterval(fade);
+      }, 80);
+    }).catch(()=>{});
+  } else {
+    // Плавне зменшення гучності
+    let vol = audio.volume;
+    const fade = setInterval(()=>{
+      vol = Math.max(vol - 0.05, 0);
+      audio.volume = vol;
+      if(vol <= 0){
+        clearInterval(fade);
+        audio.pause();
+        playing = false;
+        btn.classList.remove('playing');
+        document.getElementById('playIcon').style.display = 'block';
+        document.getElementById('pauseIcon').style.display = 'none';
+      }
+    }, 80);
+  }
+}
+</script>
+</body>
+</html>
